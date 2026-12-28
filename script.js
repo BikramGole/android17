@@ -89,25 +89,50 @@
       var html = heading.innerHTML;
       var temp = document.createElement('div');
       temp.innerHTML = html;
-      var processNode = function (node) {
+      /* Word delay counter shared across all text nodes so delays are sequential */
+    var wordIndex = { n: 0 };
+
+    var processNode = function (node, inheritClasses) {
+        inheritClasses = inheritClasses || [];
         if (node.nodeType === 3) {
-          var words = node.textContent.trim().split(/\s+/);
-          if (words.length === 0) return document.createDocumentFragment();
+          var raw = node.textContent;
+          var words = raw.trim().split(/\s+/);
+          if (!words.length || (words.length === 1 && words[0] === '')) return document.createDocumentFragment();
+          var trailingSpace = /\s$/.test(raw);
           var frag = document.createDocumentFragment();
           words.forEach(function (word, i) {
             var w = document.createElement('span');
             w.className = 'word-reveal';
             var s = document.createElement('span');
-            s.textContent = word + (i < words.length - 1 ? '\u00A0' : '');
-            s.style.animationDelay = (1.2 + i * 0.12) + 's';
+            if (inheritClasses.length) s.className = inheritClasses.join(' ');
+            /* Append NBSP after every word except the last in this text node,
+               UNLESS the text node itself had no trailing space (i.e. it was
+               the final word before an element boundary that provides spacing). */
+            var needsSpace = (i < words.length - 1) || trailingSpace;
+            s.textContent = word + (needsSpace ? '\u00A0' : '');
+            s.style.animationDelay = (1.2 + wordIndex.n * 0.12) + 's';
+            wordIndex.n++;
             w.appendChild(s);
             frag.appendChild(w);
           });
           return frag;
         } else if (node.nodeType === 1) {
+          /* For inline styling elements (green, etc.) — flatten: pass their
+             classes down to the animated leaf spans instead of wrapping. */
+          var el = node;
+          var isInlineStyle = (el.tagName === 'SPAN') &&
+                              (el.classList.contains('green') || el.classList.contains('accent'));
+          if (isInlineStyle) {
+            var classes = Array.prototype.slice.call(el.classList);
+            var frag2 = document.createDocumentFragment();
+            Array.prototype.forEach.call(el.childNodes, function (child) {
+              frag2.appendChild(processNode(child, inheritClasses.concat(classes)));
+            });
+            return frag2;
+          }
           var clone = node.cloneNode(false);
           Array.prototype.forEach.call(node.childNodes, function (child) {
-            clone.appendChild(processNode(child));
+            clone.appendChild(processNode(child, inheritClasses));
           });
           return clone;
         }

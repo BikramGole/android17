@@ -266,8 +266,9 @@ code {
 .nav-links {
   display: flex;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
+  white-space: nowrap;
 }
 
 .nav-links a {
@@ -436,14 +437,24 @@ code {
   margin: 0;
   letter-spacing: -0.045em;
   font-weight: 700;
+  overflow: visible;
 }
 .hero h1 .green {
+  display: inline;
+}
+.hero h1 .green .word-reveal,
+.hero h1 .green .word-reveal span {
+  -webkit-text-fill-color: inherit;
+}
+/* .green on the animated leaf span (placed there by JS word-reveal flattening) */
+.word-reveal span.green {
   background: linear-gradient(135deg, var(--green), #55e893, var(--green));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
   background-size: 200% 100%;
-  animation: shimmerGreen 3s ease-in-out infinite;
+  animation: wordIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+             shimmerGreen 3s ease-in-out 1.5s infinite;
 }
 @keyframes shimmerGreen {
   0%, 100% { background-position: 0% 50%; }
@@ -2173,19 +2184,18 @@ code {
 
 /* ----- Word-by-word text reveal ----- */
 .word-reveal {
-  display: inline-block;
-  overflow: hidden;
+  display: inline;
 }
 
 .word-reveal span {
   display: inline-block;
   opacity: 0;
-  transform: translateY(60px) rotateX(40deg);
-  animation: wordIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: wordIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes wordIn {
-  to { opacity: 1; transform: translateY(0) rotateX(0); }
+  0% { opacity: 0; transform: translateY(0.4em); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 
 /* ----- Device Float + Tilt ----- */
