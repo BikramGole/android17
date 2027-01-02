@@ -6,6 +6,14 @@ A technical showcase for Android 17 "Cinnamon Bun" (API 37) — covering the AI-
 
 ![Android 17 Showcase](assets/readme-screenshot.png)
 
+## 🎥 Demo
+
+Quick tour of the Android 17 showcase — hero, overview, key capabilities, adaptive UI, runtime and memory optimizations, security and privacy, camera and media, and the developer migration roadmap.
+
+https://github.com/user-attachments/assets/a7ecb53c-a1c2-4e44-ab89-f00df031f099
+
+📁 [MP4](docs/demo-walkthrough.mp4) · [WebM](docs/demo-walkthrough.webm)
+
 ---
 
 ## What's inside
